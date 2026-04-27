@@ -1,32 +1,17 @@
-import { ZodError } from "zod";
-import { QuestionRequestSchema } from "../schemas";
-import type { QuestionRequest } from "../schemas";
+import { z } from "zod";
 
-export interface ValidationSuccess {
-  valid: true;
-  data: QuestionRequest;
-}
+export const ScanInputSchema = z.object({
+  content: z.string().min(1).max(10000),
+  language: z.string().default("es"),
+  policies: z.array(z.enum(["pii", "harmful"])).default(["pii", "harmful"]),
+});
 
-export interface ValidationError {
-  valid: false;
-  error: string;
-}
+export const ScanBothSchema = z.object({
+  input: z.string().min(1).max(10000),
+  output: z.string().min(1).max(10000),
+  language: z.string().default("es"),
+  policies: z.array(z.enum(["pii", "harmful"])).default(["pii", "harmful"]),
+});
 
-export type ValidationResult = ValidationSuccess | ValidationError;
-
-export const validateQuestionRequest = (body: unknown): ValidationResult => {
-  try {
-    const validated = QuestionRequestSchema.parse(body);
-    return { valid: true, data: validated };
-  } catch (error) {
-    if (error instanceof ZodError) {
-      return {
-        valid: false,
-        error: error.issues
-          .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-          .join(", "),
-      };
-    }
-    return { valid: false, error: "Invalid request body" };
-  }
-};
+export type ScanInputRequest = z.infer<typeof ScanInputSchema>;
+export type ScanBothRequest = z.infer<typeof ScanBothSchema>;

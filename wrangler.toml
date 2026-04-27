@@ -1,15 +1,3 @@
-# Cloudflare Workers Configuration
-# See DEPLOYMENT.md for deployment instructions
-
-name = "skyward-compliance-agent"
+name = "safety-api"
 main = "src/index.ts"
 compatibility_date = "2025-11-09"
-
-# KV Namespace for storing runs and law texts
-[[kv_namespaces]]
-binding = "RUNS_KV"
-id = "c4fe33282b764bef922f00f43ea508b8"
-
-# AI binding for Workers AI (no configuration needed)
-[ai]
-binding = "AI"

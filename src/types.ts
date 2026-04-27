@@ -1,60 +1,32 @@
-/**
- * Shared type definitions
- */
+export type PIISubtype =
+  | "rut"
+  | "email"
+  | "phone"
+  | "credit_card"
+  | "name"
+  | "address";
 
-export enum RunStatus {
-  CREATED = "created",
-  RUNNING = "running",
-  COMPLETED = "completed",
-  FAILED = "failed",
+export type FlagType = "PII" | "HARMFUL";
+
+export interface Flag {
+  type: FlagType;
+  subtype: PIISubtype | string;
+  value: string;
+  start: number;
+  end: number;
 }
 
-export interface ToolMetric {
-  name: string;
-  calls: number;
-  totalMs: number;
+export interface ScanResult {
+  clean: boolean;
+  redacted: string;
+  flags: Flag[];
+  score: number;
+  processingMs: number;
 }
 
-export interface Obligation {
-  id: string;
-  lawId: string;
-  title: string;
-  summary: string;
+export interface ScanBothResult {
+  input: ScanResult;
+  output: ScanResult;
 }
 
-export interface Run {
-  id: string;
-  question: string;
-  status: RunStatus;
-  createdAt: string;
-  updatedAt: string;
-  startedAt?: string;
-  completedAt?: string;
-  error?: string;
-  logs: string[];
-
-  selectedLawIds?: string[];
-  selectedLaws?: string[];
-  draftAnswer?: string;
-
-  obligations?: Obligation[];
-
-  tools?: ToolMetric[];
-  totalMs?: number;
-}
-
-export interface Step {
-  name: string;
-  run: (run: Run, env: Env) => Promise<void>;
-}
-
-export interface LawDoc {
-  id: string;
-  name: string;
-  url: string;
-}
-
-export type Env = {
-  RUNS_KV: KVNamespace;
-  AI: Ai;
-};
+export type Policy = "pii" | "harmful";

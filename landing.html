@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>safety-api</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #252525;
+    --text: #e8e8e8;
+    --muted: #666;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0, 229, 160, 0.08);
+    --red: #ff4d4d;
+    --yellow: #f5c518;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Layout */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-weight: 700; font-size: 16px; letter-spacing: -0.3px; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 80px 0 60px; }
+  .badge {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(0, 229, 160, 0.2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 36px;
+    line-height: 1.7;
+  }
+
+  /* Code block */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .code-block .comment { color: #444; }
+  .code-block .method { color: var(--accent); }
+  .code-block .string { color: #f9a43a; }
+  .code-block .key { color: #88b4ff; }
+  .code-block .value-true { color: var(--red); }
+  .code-block .value-false { color: var(--accent); }
+
+  /* Pipeline viz */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+    font-size: 13px;
+  }
+  .pipeline-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .pipeline-box.highlight {
+    background: var(--accent-dim);
+    border-color: rgba(0, 229, 160, 0.25);
+    color: var(--accent);
+  }
+  .pipeline-arrow { color: #333; font-size: 16px; }
+
+  /* Pillars */
+  .section { padding: 48px 0; border-top: 1px solid var(--border); }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    transition: border-color 0.15s;
+  }
+  .pillar:hover { border-color: #333; }
+  .pillar.active { border-color: rgba(0, 229, 160, 0.3); }
+  .pillar-num { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace; }
+  .pillar h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+  .pillar p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .pillar .status {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .status.done { background: var(--accent-dim); color: var(--accent); }
+  .status.next { background: rgba(245,197,24,0.08); color: var(--yellow); }
+  .status.later { background: #1a1a1a; color: #444; }
+
+  /* Roadmap */
+  .roadmap { display: flex; flex-direction: column; gap: 32px; }
+  .phase-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .phase-current .phase-title { color: var(--accent); }
+  .tasks { display: flex; flex-direction: column; gap: 8px; }
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .task.done { color: var(--text); }
+  .check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 10px;
+  }
+  .task.done .check { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 28px; }
+    .pillars { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <nav>
+    <div class="logo">safety<span>-api</span></div>
+    <div class="nav-links">
+      <a href="#pillars">Pillars</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="https://github.com/JoseFredes/safety-api">GitHub</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">Open Source · v0.1.0</div>
+    <h1>AI safety middleware<br>for <em>every</em> developer</h1>
+    <p>Drop it between your app and your LLM. Detects and redacts PII, harmful content, and policy violations before they reach users. Spanish-first, model-agnostic.</p>
+
+    <div class="pipeline">
+      <div class="pipeline-box">Your App</div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-box highlight">POST /v1/scan/input</div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-box">LLM</div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-box highlight">POST /v1/scan/output</div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-box">User</div>
+    </div>
+
+    <div class="code-block">
+<span class="comment">// Before sending to your model</span>
+<span class="method">POST</span> /v1/scan/input
+{ <span class="key">"content"</span>: <span class="string">"Mi RUT es 12.345.678-9 y mi email es juan@gmail.com"</span> }
+
+<span class="comment">// Response</span>
+{
+  <span class="key">"clean"</span>: <span class="value-true">false</span>,
+  <span class="key">"redacted"</span>: <span class="string">"Mi RUT es [RUT] y mi email es [EMAIL]"</span>,
+  <span class="key">"flags"</span>: [{ <span class="key">"type"</span>: <span class="string">"PII"</span>, <span class="key">"subtype"</span>: <span class="string">"rut"</span> }, ...],
+  <span class="key">"processingMs"</span>: 3
+}
+    </div>
+  </div>
+
+  <!-- Pillars -->
+  <div class="section" id="pillars">
+    <div class="section-label">Platform Pillars</div>
+    <div class="pillars">
+      <div class="pillar active">
+        <div class="pillar-num">01</div>
+        <h3>Data Safety Middleware</h3>
+        <p>Sits between your app and the model. Cleans inputs, filters outputs. PII, dangerous content, anything off-limits gets caught before it causes a problem.</p>
+        <span class="status done">Live</span>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>Observability</h3>
+        <p>Real-time visibility into what your model is doing in prod. When guardrails fire, what triggered them, patterns over time.</p>
+        <span class="status next">Phase 3</span>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>Automated Red-teaming</h3>
+        <p>Run adversarial attacks against your own pipeline before you ship. Find the holes yourself before your users do.</p>
+        <span class="status next">Phase 3</span>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04</div>
+        <h3>Policy as Code</h3>
+        <p>Define your safety rules once, version them, deploy across multiple models and apps from one place.</p>
+        <span class="status later">Phase 2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="section" id="roadmap">
+    <div class="section-label">Roadmap</div>
+    <div class="roadmap">
+
+      <div class="phase phase-current">
+        <div class="phase-title">Phase 1 — Middleware MVP</div>
+        <div class="tasks">
+          <div class="task done"><div class="check">✓</div> PII detection: RUT, email, phone, credit card, names</div>
+          <div class="task done"><div class="check">✓</div> Harmful content detection</div>
+          <div class="task done"><div class="check">✓</div> /v1/scan/input, /v1/scan/output, /v1/scan endpoints</div>
+          <div class="task done"><div class="check">✓</div> Redaction with position-aware replacement</div>
+          <div class="task"><div class="check"></div> Unit tests</div>
+          <div class="task"><div class="check"></div> Deploy to production</div>
+          <div class="task"><div class="check"></div> Publish on GitHub</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title">Phase 2 — Smarter Detection</div>
+        <div class="tasks">
+          <div class="task"><div class="check"></div> Cloudflare Workers AI for semantic NER (Spanish)</div>
+          <div class="task"><div class="check"></div> Custom policy rules (/v1/policy)</div>
+          <div class="task"><div class="check"></div> Rate limiting + API keys</div>
+          <div class="task"><div class="check"></div> Request logging (foundation for observability)</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-title">Phase 3 — Platform</div>
+        <div class="tasks">
+          <div class="task"><div class="check"></div> Observability dashboard</div>
+          <div class="task"><div class="check"></div> Automated red-teaming endpoint</div>
+          <div class="task"><div class="check"></div> Policy as code</div>
+          <div class="task"><div class="check"></div> npm SDK (@safety-api/client)</div>
+          <div class="task"><div class="check"></div> Docs site</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <span>safety-api — open source, MIT license</span>
+    <a href="https://github.com/JoseFredes/safety-api">github.com/JoseFredes/safety-api</a>
+  </footer>
+
+</div>
+</body>
+</html>
